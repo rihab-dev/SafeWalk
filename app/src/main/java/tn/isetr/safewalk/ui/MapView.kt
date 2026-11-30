@@ -80,7 +80,7 @@ fun MapView(location: Location?, modifier: Modifier = Modifier) {
 
     AndroidView(factory = { webView }, modifier = modifier)
 
-    LaunchedEffect(location, pageLoaded) {
+    LaunchedEffect(location, pageLoaded) { //Affichage sur la carte se relance quand location ou pageLoaded change
         if (pageLoaded && location != null) {
             webView.evaluateJavascript(
                 "updatePosition(${location.latitude}, ${location.longitude})",

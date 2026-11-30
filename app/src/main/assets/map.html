@@ -32,10 +32,13 @@
       map.invalidateSize();
       if (!marker) {
         marker = L.marker([lat, lng]).addTo(map);
+        // 1re fois : crée
       } else {
         marker.setLatLng([lat, lng]);
+        // ensuite : déplace
       }
       map.setView([lat, lng], 16);
+      // centre + zoom
     }
 </script>
 </body>

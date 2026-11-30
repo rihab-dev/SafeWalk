@@ -38,7 +38,6 @@ import java.util.Locale
 
 @Composable
 fun HomeScreen(
-    onOpenMap: () -> Unit,
     onOpenContacts: () -> Unit,
     locationVm: LocationViewModel = viewModel(),
     contactVm: ContactViewModel = viewModel()
@@ -56,8 +55,8 @@ fun HomeScreen(
     }
     fun askLocation() = launcher.launch(
         arrayOf(
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
+            Manifest.permission.ACCESS_FINE_LOCATION, //Précise (quelques mètres) GPS + Wi-Fi + antennes
+            Manifest.permission.ACCESS_COARSE_LOCATION //Approximative (environ 1 à 3 km, selon Android)  Wi-Fi + antennes mobiles
         )
     )
 
@@ -192,7 +191,7 @@ fun HomeScreen(
         Spacer(Modifier.height(16.dp))
         GradientButton(
             text = "Démarrer une marche sécurisée",
-            onClick = { askLocation(); onOpenMap() },
+            onClick = { askLocation() },
             modifier = Modifier.fillMaxWidth().height(60.dp),
             icon = { Icon(Icons.Default.Place, contentDescription = null, tint = SafeColors.White) }
         )
@@ -236,7 +235,7 @@ fun HomeScreen(
 
         // ----- Trajet récent -----
         Spacer(Modifier.height(20.dp))
-        SectionHeader("Trajet récent", "Voir tout", onOpenMap)
+        SectionHeader("Trajet récent")
         Spacer(Modifier.height(10.dp))
         RecentJourneyCard(history)
         Spacer(Modifier.height(8.dp))
@@ -244,7 +243,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun SectionHeader(title: String, action: String, onAction: () -> Unit) {
+private fun SectionHeader(title: String, action: String? = null, onAction: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             title,
@@ -253,13 +252,15 @@ private fun SectionHeader(title: String, action: String, onAction: () -> Unit) {
             fontWeight = FontWeight.Bold,
             color = SafeColors.Plum
         )
-        Text(
-            action,
-            Modifier.clickable { onAction() },
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = SafeColors.Coral
-        )
+        if (action != null) {
+            Text(
+                action,
+                Modifier.clickable { onAction() },
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = SafeColors.Coral
+            )
+        }
     }
 }
 

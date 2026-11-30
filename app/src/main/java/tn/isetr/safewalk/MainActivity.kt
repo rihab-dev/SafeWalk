@@ -52,7 +52,6 @@ fun MainScreen() {
 
     val items = listOf(
         "Accueil" to Icons.Default.Home,
-        "Carte" to Icons.Default.Place,
         "Contacts" to Icons.Default.Person,
         "Paramètres" to Icons.Default.Settings
     )
@@ -82,93 +81,12 @@ fun MainScreen() {
         Box(Modifier.padding(padding)) {
             when (tab) {
                 0 -> HomeScreen(
-                    onOpenMap = { tab = 1 },
-                    onOpenContacts = { tab = 2 }
+                    onOpenContacts = { tab = 1 }
                 )
-                1 -> LocationScreen()
-                2 -> ContactsScreen()
+                1 -> ContactsScreen()
                 else -> SettingsScreen()
             }
         }
     }
 }
 
-@Composable
-fun LocationScreen(vm: LocationViewModel = viewModel()) {
-    val location by vm.location.collectAsState()
-    val history by vm.history.collectAsState()
-
-    val locale = LocalConfiguration.current.locales[0]
-    val formatter = remember(locale) { SimpleDateFormat("dd/MM HH:mm:ss", locale) }
-    val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { result ->
-        if (result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        ) vm.refreshLocation()
-    }
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(SafeColors.BackgroundGradient)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        SafeCard(Modifier.fillMaxWidth()) {
-            Text(
-                text = location?.let { "Lat: ${it.latitude}\nLng: ${it.longitude}" }
-                    ?: "Position inconnue",
-                color = SafeColors.Text
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        GradientButton(
-            text = "Obtenir ma position",
-            onClick = {
-                launcher.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION
-                    )
-                )
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(8.dp))
-
-        SosButton()
-        Spacer(Modifier.height(8.dp))
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "Historique : ${history.size} point(s)",
-                fontWeight = FontWeight.SemiBold,
-                color = SafeColors.Plum
-            )
-            TextButton(onClick = { vm.clearHistory() }) {
-                Text("Effacer", color = SafeColors.Coral)
-            }
-        }
-        LazyColumn(Modifier.fillMaxWidth().height(80.dp)) {
-            items(history) { p ->
-                val heure = formatter.format(Date(p.timestamp))
-                Text(
-                    "$heure  ${"%.5f".format(p.latitude)}, ${"%.5f".format(p.longitude)}",
-                    color = SafeColors.TextSoft
-                )
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        MapView(
-            location = location,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .clip(RoundedCornerShape(24.dp))
-        )
-    }
-}
